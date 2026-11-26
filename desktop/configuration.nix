@@ -46,39 +46,15 @@
       { "/mnt/backup".options = [ "nofail" ]; }
     ];
 
-  services.xserver.videoDrivers = [ "nvidia" ];
+  services.xserver.videoDrivers = ["amdgpu"];
 
   hardware.bluetooth.enable = true;
-  hardware.graphics.enable = true;
-  hardware.nvidia = {
-    videoAcceleration = true;
-    open = true;
-    modesetting.enable = true;
-    nvidiaSettings = false;
-    branch = "latest";
-    package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
-      version = "615.78.08";
-      sha256_64bit = "sha256-Pj9t3cLudnoIGFMAr3vjyyhuznZpjS3eNSRZl4LQf/4=";
-      sha256_aarch64 = "sha256-UHYBE1AYHoGgMfD9AS/jX+S+N8eCDWUft6qolK9Eejc=";
-      openSha256 = "sha256-HBINiOjL0ZJLIAJeNIBYHBnwgUXtNwPPtnFpAI1YwF4=";
-      settingsSha256 = "sha256-inDRpG02sdDgHmlqgu/DsgK8OFdOt1fZIYyXdhlGC/c=";
-      persistencedSha256 = "sha256-RzeR6Ldct6MUxjnXRyThdh5Y3jjMehTVg85MtwuWNX4=";
-    };
+  hardware.graphics = {
+    enable32Bit = true;
+    enable = true;
+    extraPackages = [pkgs.rocmPackages.clr.icd];
   };
-
-  # only add cudaSupport for a few packages cuz i dont wanna rebuild all of nixpkgs
-  nixpkgs.overlays = [
-    (
-      final: prev:
-      let
-        cudaOverlay = lib.foldl (acc: p: acc // { ${p} = prev.${p}.override { cudaSupport = true; }; }) { };
-      in
-      cudaOverlay [
-        "btop"
-        "obs-studio"
-      ]
-    )
-  ];
+  hardware.amdgpu.opencl.enable = true;
 
   services.fstrim.enable = true;
 
@@ -117,6 +93,10 @@
     };
   };
 
+  services.lact = {
+    enable = true;
+  };
+
   services.displayManager = {
     sddm.enable = true;
     sddm.wayland.enable = true;
@@ -145,15 +125,15 @@
     enable = true;
     hardwareAcceleration = {
       enable = true;
-      type = "nvenc";
-      device = "/dev/dri/by-path/pci-0000:0a:00.0-render";
+      type = "vaapi";
+      device = "/dev/dri/by-path/pci-0000:0c:00.0-render";
     };
     openFirewall = true;
     transcoding = {
       threadCount = 4;
       throttleTranscoding = true;
       hardwareDecodingCodecs = {
-        av1 = false;
+        av1 = true;
         vp8 = true;
         vp9 = true;
         h264 = true;
@@ -162,14 +142,12 @@
       };
       hardwareEncodingCodecs = {
         hevc = true;
-        av1 = false;
+        av1 = true;
       };
     };
   };
 
   environment.systemPackages = with pkgs; [
-    open_in_mpv.packages.${pkgs.stdenv.hostPlatform.system}.default
-    mpv
     binutils
     btrfs-progs
     curl
@@ -182,12 +160,16 @@
     just
     kitty
     libqalculate
-    pkg-config
-    python314
+    mpv
+    nil
     nixd
     nixfmt
-    nil
+    open_in_mpv.packages.${pkgs.stdenv.hostPlatform.system}.default
+    pkg-config
     podman-compose
+    python314
+    rocmPackages.clr.icd
+    rocmPackages.rocminfo
     tmux
     vim
     (vscode.override {
