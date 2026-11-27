@@ -54,7 +54,10 @@
     enable = true;
     extraPackages = [pkgs.rocmPackages.clr.icd];
   };
-  hardware.amdgpu.opencl.enable = true;
+  hardware.amdgpu = {
+    initrd.enable = true;
+    opencl.enable = true;
+  };
 
   services.fstrim.enable = true;
 
