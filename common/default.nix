@@ -81,7 +81,6 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
     # stupid crackling!!!
     extraConfig.pipewire = {
       "10-custom" = {
