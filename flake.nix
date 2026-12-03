@@ -1,9 +1,9 @@
 {
   description = "My NixOS config";
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.xz";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     open_in_mpv.url = "github:Juliapixel/open_in_mpv";
@@ -18,14 +18,6 @@
       url = "github:epireyn/niri-flake";
       # inputs.nixpkgs.follows = "nixpkgs";
     };
-    noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    bootvine = {
-      url = "https://codeberg.org/wvhulle/bootvine/archive/main.tar.gz";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
   outputs =
     {
@@ -36,8 +28,6 @@
       technorino,
       make_it_braille,
       niri,
-      noctalia,
-      bootvine,
     }:
     let
 
@@ -49,7 +39,6 @@
               open_in_mpv
               technorino
               make_it_braille
-              noctalia
               ;
           };
           modules = [
@@ -63,13 +52,11 @@
                 backupFileExtension = "hm-bkp-${self.shortRev}";
 
                 users.julia.imports = [
-                  noctalia.homeModules.default
                   ./home-manager
                 ];
               };
             }
             niri.nixosModules.niri
-            bootvine.nixosModules.default
             {
               nixpkgs.overlays = [ niri.overlays.niri ];
             }
