@@ -83,7 +83,7 @@
 
   virtualisation = {
     vmware.host = {
-      enable = true;
+      enable = false;
       package = pkgs.vmware-workstation.overrideAttrs {
         postInstall = ''
           cp unpacked/vmware-tools-windows/windows.iso $out/lib/vmware/isoimages/
